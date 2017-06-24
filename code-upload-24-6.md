@@ -57,24 +57,25 @@ namespace CongVan.Areas.Admin.Controllers
 
             Color c;
             //Tìm x trái nhất
-            int k, xt1, yt1, xt2, yt2, space, h, d, heighd, xt1min, xt2max, dong, tmp1, tmp2, tmp, hd, kc;
-            tmp1 = tmp2 = k = h = dong = xt1min = xt2max = heighd = d = space = xt1 = yt1 = xt2 = yt2 = tmp = kc = 0;
+            int k, xt1, yt1, xt2, yt2, space, h, d, heighd, xt1min, xt2max, dong, tmp1, tmp2, tmp, hd, kc, tmpy;
+            tmp1 = tmp2 = k = h = dong = xt1min = xt2max = heighd = d = space = xt1 = yt1 = xt2 = yt2 = tmp = kc = tmpy = 0;
             for ( hd = h0; hd <= h0 + 20; hd++)
-            {
-                for (k = 30; k < (int)(0.9 * sourceimage.Width / 2); k++)
-                {
-                    c = sourceimage.GetPixel(k, hd);
-                    if (c.R == 0)
+            {              
+                    for (k = 0; k < (int)(0.9 * sourceimage.Width / 2); k++)
                     {
-                        xt1 = k;
-                        break;
+                        c = sourceimage.GetPixel(k, hd);
+                        if (c.R == 0)
+                        {
+                            xt1 = k;
+                            break;
+                        }
                     }
-                }
-                if (tmp == 0 || tmp > xt1)
-                {
-                    tmp = xt1;
-                    yt1 = hd;
-                }
+                    if (tmp == 0 || tmp > xt1)
+                    {
+                        tmp = xt1;
+                        yt1 = hd;                     
+                    }             
+                
             }
 
             xt1 = tmp;
@@ -122,7 +123,12 @@ namespace CongVan.Areas.Admin.Controllers
                     else if (nameFile == "TieuDeCV")
                     {
                         heighd = height = (yt2 - yt1) + (int)(0.2 * (yt2 - yt1));
-                        kc = yt2 - yt1;
+                        if (h0 > 250 && h0 < 300)
+                            kc = yt2 - yt1 + (int)(0.5 * (yt2 - yt1));
+                        else
+                            kc = yt2 - yt1;
+                        yt1 = yt1 - (int)(0.3 * (yt2 - yt1));
+                        xt1 = 0;
                     }
                     dong = 1;
                     do
@@ -132,7 +138,7 @@ namespace CongVan.Areas.Admin.Controllers
                         {
                             h = 0;
                             d = 0;  
-                            for (k = 30; k < (int)(0.9 * sourceimage.Width / 2); k++)
+                            for (k = 0; k < (int)(0.9 * sourceimage.Width / 2); k++)
                             {
                                 c = sourceimage.GetPixel(k, hd);
                             if (c.R == 0)
@@ -179,12 +185,13 @@ namespace CongVan.Areas.Admin.Controllers
                 else
                 {
                     heighd = height = (yt2 - yt1) + (int)(0.2 * (yt2 - yt1));
+                    yt1 = yt1 - (int)(0.5 * (yt2 - yt1));
                 }
 
                 if (nameFile == "donviSoanCV")
                     cloneBitmapCopyC = bt.LockBits(new System.Drawing.Rectangle(xt1, 0, xt2 - xt1, height), System.Drawing.Imaging.ImageLockMode.ReadWrite, bt.PixelFormat);
                 else
-                cloneBitmapCopyC = bt.LockBits(new System.Drawing.Rectangle(xt1, yt1 - (int)(0.5 * (yt2 - yt1)), xt2 - xt1, height), System.Drawing.Imaging.ImageLockMode.ReadWrite, bt.PixelFormat);
+                cloneBitmapCopyC = bt.LockBits(new System.Drawing.Rectangle(xt1, yt1, xt2 - xt1, height), System.Drawing.Imaging.ImageLockMode.ReadWrite, bt.PixelFormat);
                 
                 UnmanagedImage titileImage = new UnmanagedImage(cloneBitmapCopyC);
                 Bitmap imgTitile = titileImage.ToManagedImage();
